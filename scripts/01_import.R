@@ -1,3 +1,8 @@
+# Purpose:    Remove invalid records and recode treatment labels.
+# Reads:      NA
+# Writes:     data/processed/imported.rds
+# Runs after: 00_packages.R
+
 source(here::here("scripts", "00_packages.R"))
 
 # Read raw data ----
