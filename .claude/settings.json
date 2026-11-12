@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(air format *)",
+      "Bash(git status)",
+      "Bash(git branch --show-current)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(Rscript *)",
+      "Bash(quarto *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Edit(./docs/codebook.md)"
+    ],
+    "deny": [
+      "Edit(./data/raw/**)",
+      "Read(./.Renviron)",
+      "Edit(./.Renviron)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./docs/lab_standards.md)"
+    ]
+  }
+}

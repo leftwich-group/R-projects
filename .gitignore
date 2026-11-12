@@ -1,0 +1,13 @@
+# R and RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Local secrets and paths
+.Renviron
+
+
+# Claude Code personal files
+CLAUDE.local.md
+.claude/settings.local.json
