@@ -17,3 +17,6 @@ pseudonymised extracts of data held elsewhere.>
 <Each exception names the lab rule it replaces and says why. Each one
 overrides the matching rule in lab_standards.md. Write "None" if there
 are none.>
+
+## Unit of observation
+<What one row of the main data represents, e.g. one beetle per trial.>
