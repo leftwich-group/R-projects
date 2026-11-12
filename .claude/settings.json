@@ -10,13 +10,13 @@
     "ask": [
       "Bash(Rscript *)",
       "Bash(quarto *)",
-      "Bash(git commit *)",
-      "Bash(git push *)",
-      "Bash(git merge *)",
       "Edit(./docs/codebook.md)"
     ],
     "deny": [
       "Edit(./data/raw/**)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
       "Read(./.Renviron)",
       "Edit(./.Renviron)",
       "Edit(./.claude/settings.json)",
