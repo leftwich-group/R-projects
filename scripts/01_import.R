@@ -1,24 +1,27 @@
-# Purpose:    Remove invalid records and recode treatment labels.
-# Reads:      NA
-# Writes:     data/processed/imported.rds
-# Runs after: 00_packages.R
+# Purpose:    Read the raw beetle trial data and standardise column names.
+# Reads:      data/raw/beetle_trials.csv
+# Writes:     data/processed/beetles_imported.rds
+# Runs after: None (first script)
 
 source(here::here("scripts", "00_packages.R"))
 
-# Read raw data ----
+
+# Read inputs ----
 # data/raw/ is read-only; this script only reads from it.
-dat_raw <- read_csv(
-  here::here("data", "raw", "raw_file.csv"),
+beetles_raw <- read_csv(
+  here::here("data", "raw", "beetle_trials.csv"),
   show_col_types = FALSE
 )
-message("Rows read: ", nrow(dat_raw))
+message("Rows read: ", nrow(beetles_raw))
 
 
 # Standardise column names ----
 # Lab standard: snake_case column names, applied once, here.
-dat_imported <- janitor::clean_names(dat_raw)
+beetles_imported <- janitor::clean_names(beetles_raw)
 
 
-
-# Save processed data ----
-saveRDS(dat_imported, here::here("data", "processed", "imported.rds"))
+# Save outputs ----
+saveRDS(
+  beetles_imported,
+  here::here("data", "processed", "beetles_imported.rds")
+)
