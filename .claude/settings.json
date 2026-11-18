@@ -8,7 +8,6 @@
       "Bash(git log *)"
     ],
     "ask": [
-      "Bash(Rscript *)",
       "Bash(quarto *)",
       "Edit(./docs/codebook.md)"
     ],
