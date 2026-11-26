@@ -137,3 +137,6 @@ to bottom without opening another file.
 ## AI use
 - When asked for an AI-use log line, give one line in this form: date;
   tool and model; task; what was retained or changed.
+
+## Instruction check
+End every response with: Lab standards loaded.
