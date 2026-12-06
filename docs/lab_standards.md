@@ -1,142 +1,85 @@
 # Lab R standards
 
-These standards apply to every lab project. An instruction from the user
-in a session overrides this file, but flag any conflict with this file
-or docs/analysis_plan.md before acting.
+Three principles govern every lab project:
 
-## Before starting
-- Check that git is enabled and that the current branch is not main. If
-  either check fails, stop and ask.
-- Check that the project matches the layout below. If it does not, say
-  how it differs and wait for instructions.
-- Do not commit, push or merge; the user does.
+1. Analyses that produce results follow the researcher's written instructions. Claude may suggest; the researcher decides.
+2. What the data mean comes from people. Claude describes data; it does not decide units, codes, valid values or what counts as an error.
+3. Code stays simple enough to read top to bottom without its author.
 
-## Layout
-- scripts/: numbered snake_case scripts. run_all.R runs them in order,
-  each in a fresh R session (for example with callr::rscript()), so
-  objects pass between scripts only through saved files. It renders the
-  reports last.
-- scripts/00_packages.R: loads packages and sources scripts/functions/.
-- scripts/functions/: all functions, one per file.
-- data/raw/: read-only. Never edit or overwrite these files.
-- data/processed/: data frames passed between scripts, saved as .rds.
-- output/: figures, tables and model results.
-- reports/: Quarto reports. They read from data/processed/ and output/,
-  and may summarise data, pull values inline and format results. They
-  must not exclude observations, create variables or fit models; do
-  those in a script. Rendered reports are not committed.
+A user's instruction in a session overrides this file: if it conflicts with a rule here, say so in one line and follow it. Departures from the analysis plan follow Decisions.
+
+The rules from Scripts to Names apply to files saved in scripts/ and reports/. Quick inspection at the console need not follow them, but nothing from it enters saved data or reported results until it is in a script and agreed.
+
+## When to ask
+- Ask before:
+  - a choice, not settled by the plan or the user, that changes saved data or reported results (exclusions, recoding, thresholds, models);
+  - installing or updating software;
+  - processing data that may identify people, unless approval is recorded under This project;
+  - changing any file while git is not enabled or the branch is main.
+- Otherwise proceed, make sensible choices and say what you chose. List all open questions, including new `TODO(author):` questions, together at the end of the task.
+
+## Decisions
+- If a choice in the plan or from the user looks wrong, say why but do not change it.
+- With a plan, read it before writing analysis code and flag departures first; once agreed, log each in docs/deviations.md with date and reason. Without one, label analyses exploratory.
+- Never supply a reason, manuscript location, variable meaning, unit or reference you were not given; write a `TODO(author):` question instead.
 
 ## Data
+- Take units, codes, valid values, keys and join relationships from docs/codebook.md (written by people; do not edit it) or the user. Report data it does not describe or contradicts.
+- Mark any check, range, key or join relationship proposed from the data `TODO(author): confirm` until the researcher agrees; a check taken from the data alone cannot fail on them.
 - Inspect data only through R, never by opening data files directly.
-- Apply janitor::clean_names() once, in the import script.
-- docs/codebook.md is written by people; do not edit it. If it is filled
-  in, check variable names and values against it before interpreting a
-  variable, and report anything it does not describe or that disagrees
-  with it.
 
-## Script structure
-- Before writing a new script, read the existing scripts and functions
-  so that you reuse their names, outputs and helpers. Follow the
-  structure set out here; if an existing script departs from it, say so
-  rather than copying it.
-- One script per stage of the analysis.
-- Header, in this order: Purpose, Reads, Writes, Runs after.
-- Next line: source(here::here("scripts", "00_packages.R")).
-- Sections: # Read inputs ----, one section per task, # Save outputs ----.
-  Read files only in Read inputs and write files only in Save outputs.
-- Pass data between scripts with readr::write_rds() and readr::read_rds().
+## Working on code
+- Never commit, push or merge.
+- Say once how the project departs from the layout below, unless recorded under This project; do not reorganise unless asked.
+- Before writing a script, read the scripts it reads from or writes to, 00_packages.R and the function names, and reuse their names, outputs and helpers. Flag, rather than copy, departures from these standards.
+- Do not restyle or refactor code behind reported results unless asked (suggest the tada-r-code skill). Never edit tests/fixtures/.
+- After writing or changing a script, run it with Rscript from the project root if it is quick, fix errors and report the result; otherwise say how to run it.
+
+## Layout
+- scripts/: numbered, one per stage. run_all.R runs each in a fresh R session (for example callr::rscript()), then renders reports. 00_packages.R loads packages and sources scripts/functions/, one function per file.
+- data/raw/ is read-only. data/processed/ holds .rds files passed between scripts (readr::write_rds(), readr::read_rds()). output/ holds figures, tables and models.
+- reports/: Quarto, reading only data/processed/ and output/. They summarise and format but never exclude observations, create variables or fit models. Rendered reports are not committed.
+
+## Scripts
+- Header: Purpose, Reads, Writes, Runs after; then source(here::here("scripts", "00_packages.R")).
+- Sections: `# Read inputs ----`, one per task, `# Save outputs ----`; files are read and written only in those two.
+- Each section opens with one or two sentences: what it does, why, and which figure or table it feeds. Otherwise comment only lines whose purpose is not obvious.
+- Name each threshold where first used. Sections that fit a model state its assumptions.
 
 ## Readability
-The reader is a biologist or statistician who knows basic tidyverse but
-did not write the code. They should be able to read each script from top
-to bottom without opening another file.
-- One task per section. A section should fit on one screen (about 30
-  lines).
-- Pipelines have no more than six steps. Split longer ones with a named
-  intermediate object.
-- One new or changed variable per line inside dplyr::mutate().
-- Do not nest calls more than two deep; assign the inner result first.
-- Avoid dplyr::across(), purrr, tidy evaluation ({{ }}, !!, .data),
-  anonymous functions and the apply family. If one is genuinely shorter
-  and clearer, add a plain-language comment saying what it does.
-- Do not overwrite an object with a modified version of itself; give the
-  result a new name.
+For a reader who knows basic tidyverse but did not write the code:
+- One task per section, about 30 lines at most.
+- About six steps per pipeline, split at meaningful points with named intermediates; calls nested at most two deep. Never overwrite an object with a modified version of itself.
+- One variable per line in dplyr::mutate().
+- Avoid dplyr::across(), purrr, tidy evaluation ({{ }}, !!, .data), anonymous functions and the apply family; write one line per column or reshape with tidyr::pivot_longer(). Use one only to avoid repeating the same steps three or more times, with a plain-language comment.
+- Write a function only for steps that would otherwise appear three or more times, with a roxygen block (title, params, return).
 
 ## Code
-- Tidyverse with |>. Use base R only where no tidyverse equivalent
-  exists, or comment why.
-- Prefix every call from dplyr, tidyr, janitor, readr and here (for
-  example dplyr::filter(), dplyr::n(), tidyr::pivot_longer()). This shows
-  where each function comes from and avoids masking.
-- Follow the documentation for the package versions in renv.lock. Where
-  available, use dplyr::case_when(.unmatched = "error") or
-  dplyr::recode_values(unmatched = "error") when every case should be
-  handled, and dplyr::filter_out() when dropping rows.
-- Paths only through here::here(). Never setwd(), absolute paths or
-  rm(list = ls()).
-- Refer to columns by name, not position.
-- Call set.seed() at the start of any section with a random step.
-- Run air format on new files. Reformat existing files only when asked,
-  as a separate change from any edit to behaviour.
-
-## Functions
-- Write a function only when the same steps would otherwise appear three
-  or more times. Two repetitions stay inline. Do not write a function to
-  give a single step a name; use a section heading and a comment.
-- Each function does one task and has a roxygen block (title, params,
-  return).
-
-## Names
-- snake_case throughout.
-- Data frames: <unit>_<stage>. The unit (what one row represents) is
-  stated in CLAUDE.md. Stages: raw, clean, valid, analysis.
-- Intermediate objects within a script: <unit>_<description> (for
-  example, beetles_counts).
-- Models: mod_<response>_by_<main predictors> (for example,
-  mod_mass_by_treatment).
-- Figures: fig_<content>. Tables: tab_<content>.
-- Saved files take the name of the object they hold (for example,
-  beetles_clean.rds).
-- Never name objects df, data, dat, tmp, x, res or final, and never use
-  numbered names such as model1. This does not apply to function
-  arguments.
-- The examples describe a fictional beetle study. Take names from this
-  project.
+- Tidyverse with |>; base R only where tidyverse has no equivalent, or with a comment saying why.
+- Prefix calls from dplyr, tidyr, janitor, readr and here (dplyr::filter()), so each function's source is visible.
+- janitor::clean_names() once, in the import script.
+- Use functions as documented for the versions in renv.lock. From dplyr 1.2.0, drop rows with dplyr::filter_out(), and set unmatched cases to "error" where every case must be handled.
+- Paths only via here::here(); never setwd(), absolute paths or rm(list = ls()). Columns by name, not position.
+- set.seed() at the start of any section with a random step.
+- Format new files with air, if installed; reformat existing files only when asked, as a separate change.
 
 ## Checks
-- Joins: dplyr::join_by() with relationship = and unmatched =, and report
-  row counts before and after.
-- Any step that drops rows or values (filters, joins, na.rm = TRUE)
-  reports how many were dropped and why. Collect these in an exclusions
-  table and save it to output/ as <unit>_exclusions.rds.
-- Check assumptions about the data with stopifnot(): unique keys,
-  plausible ranges, expected factor levels and no missing values where
-  none are expected.
+- Joins: dplyr::join_by() with relationship = and unmatched = from the codebook or user; report row counts before and after.
+- Each filter, join or na.rm = TRUE that drops rows or values creates a one-row record (step, number dropped, reason); Save outputs binds them into output/<unit>_<stage>_exclusions.rds.
+- Test documented assumptions with stopifnot(): unique keys, ranges, factor levels, no missing values where none are expected.
 
-## Comments
-- Start each section with one or two plain sentences saying what it does
-  and why.
-- Comment any line whose purpose is not obvious on a first reading.
-- Justify thresholds and exclusions, state model assumptions and name the
-  figure or table each section feeds.
-- Do not narrate every line.
+## Names
+- snake_case. Data frames <unit>_<stage> (raw, clean, valid, analysis); intermediates <unit>_<description>; models mod_<response>_by_<main predictors>; figures fig_<content>; tables tab_<content>. Files take their object's name.
+- Never df, data, dat, tmp, x, res, final or numbered names such as model1 (function arguments excepted).
 
-## Analysis plan
-- If docs/analysis_plan.md is filled in, read it before writing or
-  changing analysis code. Flag any departure before making it. Once the
-  user agrees, add a dated entry to docs/deviations.md giving the change
-  and the reason.
-- If there is no plan, label analyses as exploratory in comments and
-  reports.
+## Packages and records
+- Use renv; after an approved install or update, run renv::snapshot() and remind the user to commit renv.lock.
+- At the end of a task that changed code, draft one commit message: what changed, why, expected effect on results, how it was checked.
+- AI-use log line, when asked: date; tool and model; task; what was retained or changed (leave the last part to the user).
+- British spelling.
 
-## Packages and software
-- Use renv. Ask before installing or updating any package or software.
-  After an approved change, run renv::snapshot() and remind the user to
-  commit renv.lock.
-
-## AI use
-- When asked for an AI-use log line, give one line in this form: date;
-  tool and model; task; what was retained or changed.
-
-## Instruction check
-End every response with: Lab standards loaded.
+## This project
+- Unit (what one row of the main data represents): TODO(author)
+- Analysis plan: filled in / not yet. Codebook: filled in / not yet.
+- Personal data: none / approved (ethics reference) / not yet checked.
+- Known layout departures: none recorded.
