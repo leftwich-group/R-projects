@@ -8,7 +8,7 @@ Three principles govern every lab project:
 
 A user's instruction in a session overrides this file: if it conflicts with a rule here, say so in one line and follow it. Departures from the analysis plan follow Decisions.
 
-The rules from Scripts to Names apply to files saved in scripts/ and reports/. Quick inspection at the console need not follow them, but nothing from it enters saved data or reported results until it is in a script and agreed.
+The rules from Scripts to Names apply to files saved in scripts/ and reports/. Quick inspection at the console need not follow them and saves no files; nothing from it enters saved data or reported results until it is in a script and agreed.
 
 ## When to ask
 - Ask before:
@@ -31,12 +31,14 @@ The rules from Scripts to Names apply to files saved in scripts/ and reports/. Q
 ## Working on code
 - Never commit, push or merge.
 - Say once how the project departs from the layout below, unless recorded under This project; do not reorganise unless asked.
-- Before writing a script, read the scripts it reads from or writes to, 00_packages.R and the function names, and reuse their names, outputs and helpers. Flag, rather than copy, departures from these standards.
+- Before writing a script, read the scripts it reads from or writes to, 00_packages.R and scripts/functions.R, and reuse their names, outputs and helpers. Flag, rather than copy, departures from these standards.
+- Put new code where the layout says it belongs, and create no other files unless asked; records named in this file are not extra. Never make copies, versions (_v2, _old) or backups. If a file to be edited has uncommitted changes, suggest committing first, so that Claude's changes can be told apart.
+- When a change replaces code, delete the old code (never comment it out) once no other script or report uses it. Add nothing beyond the task and these standards: no extra checks, arguments, options, error handling or printed output.
 - Do not restyle or refactor code behind reported results unless asked (suggest the tada-r-code skill). Never edit tests/fixtures/.
 - After writing or changing a script, run it with Rscript from the project root if it is quick, fix errors and report the result; otherwise say how to run it.
 
 ## Layout
-- scripts/: numbered, one per stage. run_all.R runs each in a fresh R session (for example callr::rscript()), then renders reports. 00_packages.R loads packages and sources scripts/functions/, one function per file.
+- scripts/: numbered, one per stage. run_all.R runs each in a fresh R session (for example callr::rscript()), then renders reports. 00_packages.R loads packages and sources scripts/functions.R, which holds all functions.
 - data/raw/ is read-only. data/processed/ holds .rds files passed between scripts (readr::write_rds(), readr::read_rds()). output/ holds figures, tables and models.
 - reports/: Quarto, reading only data/processed/ and output/. They summarise and format but never exclude observations, create variables or fit models. Rendered reports are not committed.
 
@@ -75,7 +77,8 @@ For a reader who knows basic tidyverse but did not write the code:
 ## Packages and records
 - Use renv; after an approved install or update, run renv::snapshot() and remind the user to commit renv.lock.
 - At the end of a task that changed code, draft one commit message: what changed, why, expected effect on results, how it was checked.
-- AI-use log line, when asked: date; tool and model; task; what was retained or changed (leave the last part to the user).
+- At the end of each task that changed files, append one line to docs/ai_use.md: date; tool and model; task; each file with git blobs of its version before and after the task (git hash-object -w); retained or changed: pending.
+- At the start of a session, settle pending lines whose files have since been committed: compare each file as first committed after the task with the recorded versions, and write "kept as written", "not kept" or "edited by researcher:" with a short description taken from the diff. If a later task changed the same file first, mark the earlier line "superseded". Leave the rest pending. The researcher may add a reason; never invent one.
 - British spelling.
 
 ## This project
