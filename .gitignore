@@ -11,3 +11,9 @@
 # Claude Code personal files
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Raw data are committed by default. Uncomment if they are too large or
+# sensitive to commit; then say in the README how to obtain them, and record
+# the exception in CLAUDE.md.
+# data/raw/*
+# !data/raw/.gitkeep

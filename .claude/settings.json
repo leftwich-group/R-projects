@@ -5,14 +5,17 @@
       "Bash(git status)",
       "Bash(git branch --show-current)",
       "Bash(git diff *)",
-      "Bash(git log *)"
+      "Bash(git log *)",
+      "Bash(git hash-object -w *)",
+      "Bash(git rev-parse *)"
     ],
     "ask": [
-      "Bash(quarto *)",
-      "Edit(./docs/codebook.md)"
+      "Bash(quarto *)"
     ],
     "deny": [
       "Edit(./data/raw/**)",
+      "Edit(./docs/codebook.md)",
+      "Edit(./tests/fixtures/**)",
       "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(git merge *)",
