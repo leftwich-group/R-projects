@@ -11,4 +11,7 @@
 
 <Exclusion criteria and thresholds, each with its justification.>
 
-<Deviations from the plan or preregistration, each dated, with the reason.>
+## Deviations
+
+<!-- Once a departure from the plan above is agreed, append it here,
+     dated and with the reason. Never edit the plan above this section. -->

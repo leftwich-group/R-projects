@@ -1,27 +1,33 @@
-# Purpose:    Read the raw beetle trial data and standardise column names.
+# Purpose:    Read the raw beetle trial data as text and standardise column
+#             names, without interpreting any value.
 # Reads:      data/raw/beetle_trials.csv
-# Writes:     data/processed/beetles_imported.rds
+# Writes:     data/processed/beetles_raw.rds
 # Runs after: None (first script)
+#
+# Delete this script if the project uses the clean-data skill: its audit and
+# cleaning scripts read the raw file themselves and check its checksum.
 
 source(here::here("scripts", "00_packages.R"))
 
 
 # Read inputs ----
-# data/raw/ is read-only; this script only reads from it.
-beetles_raw <- read_csv(
+# Every column is read as text, with no missing-value codes, no trimming and
+# blank lines kept. Types, missing values and spacing are decisions for the
+# cleaning script, taken from the codebook.
+beetles_raw <- readr::read_csv(
   here::here("data", "raw", "beetle_trials.csv"),
-  show_col_types = FALSE
-)
+  col_types = readr::cols(.default = readr::col_character()),
+  na = character(),
+  trim_ws = FALSE,
+  skip_empty_rows = FALSE
+) |>
+  janitor::clean_names()
+
 message("Rows read: ", nrow(beetles_raw))
 
 
-# Standardise column names ----
-# Lab standard: snake_case column names, applied once, here.
-beetles_imported <- janitor::clean_names(beetles_raw)
-
-
 # Save outputs ----
-saveRDS(
-  beetles_imported,
-  here::here("data", "processed", "beetles_imported.rds")
+readr::write_rds(
+  beetles_raw,
+  here::here("data", "processed", "beetles_raw.rds")
 )

@@ -1,0 +1,3 @@
+# Keep raw data byte for byte: no line-ending conversion, so the checksum
+# recorded by the clean-data skill stays valid on every operating system.
+data/raw/** -text
